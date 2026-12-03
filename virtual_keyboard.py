@@ -28,11 +28,11 @@ class VirtualKeyboard:
         self.special_keys = ['SPACE', 'BACKSPACE', 'ENTER']
         
         # Key dimensions and positions
-        self.key_width = 60
-        self.key_height = 60
-        self.key_margin = 10
-        self.keyboard_start_x = 50
-        self.keyboard_start_y = 100
+        self.key_width = 70
+        self.key_height = 70
+        self.key_margin = 15
+        self.keyboard_start_x = 120
+        self.keyboard_start_y = 180
         
         # Gesture detection variables
         self.prev_time = 0
@@ -55,9 +55,9 @@ class VirtualKeyboard:
         # Calculate offset for centering rows
         row_offset = 0
         if row == 1:  # Second row (ASDF...)
-            row_offset = self.key_width // 4
+            row_offset = int(self.key_width * 0.4)
         elif row == 2:  # Third row (ZXCV...)
-            row_offset = self.key_width // 2
+            row_offset = int(self.key_width * 0.8)
             
         x = self.keyboard_start_x + col * (self.key_width + self.key_margin) + row_offset
         y = self.keyboard_start_y + row * (self.key_height + self.key_margin)
@@ -69,15 +69,16 @@ class VirtualKeyboard:
         special_key_y = self.keyboard_start_y + 3 * (self.key_height + self.key_margin)
         
         if key_index == 0:  # SPACE
-            x = self.keyboard_start_x + 2 * (self.key_width + self.key_margin)
-            width = 4 * self.key_width + 3 * self.key_margin
+            x = self.keyboard_start_x + int(2.5 * (self.key_width + self.key_margin))
+            width = int(4.5 * self.key_width + 3.5 * self.key_margin)
             return x, special_key_y, x + width, special_key_y + self.key_height
         elif key_index == 1:  # BACKSPACE
-            x = self.keyboard_start_x + 7 * (self.key_width + self.key_margin)
-            return x, special_key_y, x + self.key_width * 2, special_key_y + self.key_height
+            x = self.keyboard_start_x + int(7.5 * (self.key_width + self.key_margin))
+            width = int(2.2 * self.key_width + self.key_margin)
+            return x, special_key_y, x + width, special_key_y + self.key_height
         elif key_index == 2:  # ENTER
-            x = self.keyboard_start_x + 10 * (self.key_width + self.key_margin)
-            return x, special_key_y, x + self.key_width, special_key_y + self.key_height
+            x = self.keyboard_start_x + int(10 * (self.key_width + self.key_margin))
+            return x, special_key_y, x + int(1.2 * self.key_width), special_key_y + self.key_height
     
     def draw_keyboard(self, img: np.ndarray):
         """Draw the virtual keyboard on the image"""
@@ -136,17 +137,17 @@ class VirtualKeyboard:
     def draw_text_display(self, img: np.ndarray):
         """Draw the typed text display area"""
         # Text display background
-        cv2.rectangle(img, (50, 20), (750, 70), (240, 240, 240), -1)
-        cv2.rectangle(img, (50, 20), (750, 70), (0, 0, 0), 2)
+        cv2.rectangle(img, (50, 20), (1230, 80), (240, 240, 240), -1)
+        cv2.rectangle(img, (50, 20), (1230, 80), (0, 0, 0), 2)
         
         # Display typed text
         display_text = self.typed_text[-self.max_text_length:] if len(self.typed_text) > self.max_text_length else self.typed_text
-        cv2.putText(img, display_text, (60, 50), cv2.FONT_HERSHEY_SIMPLEX, 0.8, (0, 0, 0), 2)
+        cv2.putText(img, display_text, (60, 55), cv2.FONT_HERSHEY_SIMPLEX, 0.9, (0, 0, 0), 2)
         
         # Cursor
-        cursor_x = 60 + cv2.getTextSize(display_text, cv2.FONT_HERSHEY_SIMPLEX, 0.8, 2)[0][0]
+        cursor_x = 60 + cv2.getTextSize(display_text, cv2.FONT_HERSHEY_SIMPLEX, 0.9, 2)[0][0]
         if int(time.time() * 2) % 2:  # Blinking cursor
-            cv2.line(img, (cursor_x + 5, 30), (cursor_x + 5, 60), (0, 0, 0), 2)
+            cv2.line(img, (cursor_x + 5, 30), (cursor_x + 5, 70), (0, 0, 0), 2)
     
     def get_key_at_position(self, x: int, y: int) -> Optional[str]:
         """Get the key at the given position"""
@@ -215,8 +216,8 @@ class VirtualKeyboard:
     def run(self):
         """Main application loop"""
         cap = cv2.VideoCapture(0)
-        cap.set(cv2.CAP_PROP_FRAME_WIDTH, 800)
-        cap.set(cv2.CAP_PROP_FRAME_HEIGHT, 600)
+        cap.set(cv2.CAP_PROP_FRAME_WIDTH, 1280)
+        cap.set(cv2.CAP_PROP_FRAME_HEIGHT, 720)
         
         print("Virtual Keyboard with Hand Gesture Control")
         print("Instructions:")
